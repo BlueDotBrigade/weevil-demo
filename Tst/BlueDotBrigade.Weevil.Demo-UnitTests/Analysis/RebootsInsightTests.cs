@@ -40,6 +40,20 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		}
 
 		[TestMethod]
+		public void GivenFilterResultsThatHideTheRecovery_WhenRefreshed_ThenItSaysNoRecoveryRecordAppears()
+		{
+			// A filter that keeps the reboot (lines 214, 223) but hides its recovery (line 268).
+			var results = TestData.ReadDroidLog().Where(record => record.LineNumber is 214 or 223).ToImmutableArray();
+			var insight = new RebootsInsight();
+
+			insight.Refresh(results);
+
+			insight.MetricValue.Should().Be("1");
+			insight.RelatedLineNumbers.Should().Equal(214, 223);
+			insight.Details.Should().Be("The droid rebooted 1 time(s). No recovery record appears in the selected records.");
+		}
+
+		[TestMethod]
 		public void GivenARecoveryOfMoreThanAnHour_WhenRefreshed_ThenItsHoursAreShown()
 		{
 			ImmutableArray<IRecord> records = ImmutableArray.Create(
@@ -68,7 +82,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 				"[Core] Droid OS loading..."));
 
 			insight.MetricValue.Should().Be("2");
-			insight.Details.Should().Contain("had not found its peripherals again").And.NotContain("took");
+			insight.Details.Should().Contain("No recovery record appears in the selected records").And.NotContain("took");
 		}
 
 		[TestMethod]
@@ -94,7 +108,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		}
 
 		[TestMethod]
-		public void GivenARebootWithoutRecovery_WhenRefreshed_ThenItSaysThePeripheralsWereNotFound()
+		public void GivenARebootWithoutRecovery_WhenRefreshed_ThenItSaysNoRecoveryRecordAppears()
 		{
 			var insight = new RebootsInsight();
 
@@ -102,7 +116,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 
 			insight.MetricValue.Should().Be("1");
 			insight.RelatedLineNumbers.Should().Equal(2);
-			insight.Details.Should().Contain("had not found its peripherals again");
+			insight.Details.Should().Contain("No recovery record appears in the selected records");
 		}
 	
 		private static IRecord Record(int line, string time, string message)

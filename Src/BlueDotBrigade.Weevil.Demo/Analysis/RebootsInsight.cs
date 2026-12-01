@@ -19,6 +19,9 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		private const string Recovered = "Peripheral discovery process complete";
 		private const int FirstLine = 1;
 
+		// Not "the droid never recovered": the dashboard's Refresh button passes the filter's results, which may hide the recovery.
+		private const string NoRecovery = "No recovery record appears in the selected records.";
+
 		public RebootsInsight() : base(
 			"Reboots",
 			"Σ",
@@ -85,7 +88,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 				this.MetricValue = reboots.ToString("#,##0", CultureInfo.InvariantCulture);
 				this.RelatedLineNumbers = lineNumbers;
 				this.Details = string.Create(CultureInfo.InvariantCulture, $"The droid rebooted {reboots} time(s). ")
-					+ (recovery ?? "It had not found its peripherals again when the log ended.");
+					+ (recovery ?? NoRecovery);
 			}
 		}
 	}

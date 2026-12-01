@@ -1,6 +1,7 @@
 namespace BlueDotBrigade.Weevil.Demo
 {
 	using System.Linq;
+	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Filter;
 	using FluentAssertions;
@@ -22,6 +23,26 @@ namespace BlueDotBrigade.Weevil.Demo
 			engine.Records.Should().OnlyContain(record => record.HasCreationTime);
 			engine.Records.Count(record => record.Severity == SeverityType.Critical).Should().Be(1);
 			engine.Records.Single(record => record.LineNumber == 201).IsMultiLine.Should().BeTrue();
+		}
+
+		[TestMethod]
+		[DataRow("CPU Voltage Spike", "51.9", new[] { 220 })]
+		[DataRow("Reboots", "1", new[] { 214, 223, 268 })]
+		[DataRow("Peak Threat Level", "Critical", new[] { 196 })]
+		[DataRow("Offline Peripherals", "3", new[] { 247, 255, 269 })]
+		[DataRow("Critical Errors", "1", new[] { 214 })]
+		public void GivenDroidLog_WhenOpened_ThenWeevilsDashboardHasTheInsight(string title, string value, int[] lines)
+		{
+			using var log = new TestLog();
+			using IEngine engine = Engine.UsingPath(log.Path).Open();
+
+			// As Weevil's window gets the dashboard's insights, and as its Refresh button refreshes them.
+			IInsight insight = engine.Analyzer.GetInsights().Single(candidate => candidate.Title == title);
+			insight.Refresh(engine.Records);
+
+			insight.MetricValue.Should().Be(value);
+			insight.IsAttentionRequired.Should().BeTrue();
+			insight.RelatedLineNumbers.Should().Equal(lines);
 		}
 
 		[TestMethod]
