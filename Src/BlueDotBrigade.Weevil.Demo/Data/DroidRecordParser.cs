@@ -14,7 +14,8 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 	/// </remarks>
 	public sealed class DroidRecordParser : IRecordParser
 	{
-		internal const string TimeFormat = "yyyy-MM-dd HH:mm:ss.fffff";
+		// Up to five fractional digits, as Weevil's TSV parser reads them: a line written with fewer must not join the record above.
+		internal const string TimeFormat = "yyyy-MM-dd HH:mm:ss.FFFFF";
 
 		/// <summary>
 		/// The droid's main thread, which plays the part of Weevil's UI thread, as for Weevil's own TSV logs.
@@ -31,6 +32,8 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 		private const int ThreadField = 2;
 		private const int SeverityField = 3;
 		private const int MessageField = 4;
+
+		private const NumberStyles IdStyles = NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
 
 		/// <inheritdoc />
 		public bool TryParse(int line, string content, out IRecord record)
@@ -68,36 +71,18 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 
 			var isRecord =
 				DateTime.TryParseExact(line[fields[TimeField]], TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out createdAt) &&
-				int.TryParse(line[fields[ProcessField]], NumberStyles.None, CultureInfo.InvariantCulture, out _) &&
-				int.TryParse(line[fields[ThreadField]], NumberStyles.None, CultureInfo.InvariantCulture, out threadId);
+				int.TryParse(line[fields[ProcessField]], IdStyles, CultureInfo.InvariantCulture, out _) &&
+				int.TryParse(line[fields[ThreadField]], IdStyles, CultureInfo.InvariantCulture, out threadId);
 
 			if (isRecord)
 			{
-				severity = ToSeverity(line[fields[SeverityField]]);
+				// Weevil's own names for severities include the droid's: Trace, Debug, Info, Warn, Error and Fatal.
+				// A name it doesn't know is read as Information: the line still starts a record.
+				SeverityTypeHelpers.TryParse(line[fields[SeverityField]], out severity);
 				message = fields[MessageField];
 			}
 
 			return isRecord;
-		}
-
-		/// <summary>
-		/// Converts the droid's name for a severity to Weevil's.
-		/// </summary>
-		/// <remarks>
-		/// A name the droid doesn't use is read as <see cref="SeverityType.Information"/>, as Weevil's own parsers do: the line still starts a record.
-		/// </remarks>
-		private static SeverityType ToSeverity(ReadOnlySpan<char> name)
-		{
-			return name switch
-			{
-				"Trace" => SeverityType.Verbose,
-				"Debug" => SeverityType.Debug,
-				"Info" => SeverityType.Information,
-				"Warn" => SeverityType.Warning,
-				"Error" => SeverityType.Error,
-				"Fatal" => SeverityType.Critical,
-				_ => SeverityType.Information,
-			};
 		}
 	}
 }

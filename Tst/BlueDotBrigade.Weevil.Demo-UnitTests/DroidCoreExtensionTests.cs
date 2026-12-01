@@ -20,6 +20,16 @@ namespace BlueDotBrigade.Weevil.Demo
 		}
 
 		[TestMethod]
+		[DataRow("#AllRecords", ".*")]
+		[DataRow("#Critical", "@Severity=Critical")]
+		[DataRow("#Warning", "@Severity=Warning")]
+		public void GivenTheExtension_WhenAliasesAreRequested_ThenWeevilsOwnAreKept(string alias, string expression)
+		{
+			// A core extension's aliases replace Weevil's, so without these a droid log would lose them.
+			new DroidCoreExtension().GetFilterAliases(new ContextDictionary()).Should().Contain(alias, expression);
+		}
+
+		[TestMethod]
 		public void GivenTheExtension_WhenRecordCountersAreRequested_ThenSeveritiesAreCounted()
 		{
 			new DroidCoreExtension().GetRecordCounters(new ContextDictionary()).Should().ContainSingle().Which.Should().BeOfType<SeverityMetrics>();

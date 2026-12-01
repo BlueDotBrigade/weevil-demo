@@ -19,6 +19,22 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 			new DroidRecordParser().TryParse(1, RecordLine, out IRecord record).Should().BeTrue();
 
 			record.CreatedAt.Should().Be(new DateTime(3050, 9, 30, 11, 26, 12, DateTimeKind.Unspecified).AddTicks(1_023_000));
+
+			// Not local or UTC: the time is the droid's, whatever the analyst's time zone.
+			record.CreatedAt.Kind.Should().Be(DateTimeKind.Unspecified);
+		}
+
+		[TestMethod]
+		[DataRow("3050-09-30 11:26:12.1", 1_000_000)]
+		[DataRow("3050-09-30 11:26:12", 0)]
+		public void GivenATimeWithFewerFractionalDigits_WhenParsed_ThenItIsStillARecord(string time, long fractionTicks)
+		{
+			// As Weevil's TSV parser reads them: such a line must not join the record above.
+			var line = $"{time}\t1977\t1\tError\t[Core] A message";
+
+			new DroidRecordParser().TryParse(1, line, out IRecord record).Should().BeTrue();
+
+			record.CreatedAt.Should().Be(new DateTime(3050, 9, 30, 11, 26, 12).AddTicks(fractionTicks));
 		}
 
 		[TestMethod]
@@ -37,6 +53,7 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 		[DataRow("Warn", SeverityType.Warning)]
 		[DataRow("Error", SeverityType.Error)]
 		[DataRow("Fatal", SeverityType.Critical)]
+		[DataRow("Warning", SeverityType.Warning)]
 		[DataRow("Chatter", SeverityType.Information)]
 		public void GivenASeverity_WhenParsed_ThenItIsWeevilsSeverity(string droidSeverity, SeverityType expected)
 		{
@@ -65,7 +82,7 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 		[DataRow("\tFastCacheSize=4098TB,")]
 		[DataRow("")]
 		[DataRow("3050-09-30 11:26:12.10230\t1977\t1\tInfo")]
-		[DataRow("3050-09-30 11:26:12\t1977\t1\tInfo\t[Core] The time has no fraction")]
+		[DataRow("11:26:12.10230\t1977\t1\tInfo\t[Core] The time has no date")]
 		[DataRow("3050-13-30 11:26:12.10230\t1977\t1\tInfo\t[Core] There is no 13th month")]
 		[DataRow("3050-09-30 11:26:12.10230\tR2\t1\tInfo\t[Core] The process is not a number")]
 		[DataRow("3050-09-30 11:26:12.10230\t1977\t-1\tInfo\t[Core] The thread is not a number")]
@@ -144,6 +161,22 @@ namespace BlueDotBrigade.Weevil.Demo.Data
 			failover.Content.Split("\r\n").Should().HaveCount(11, "the record's line is followed by 10 lines of its stack trace");
 			failover.Content.Should().EndWith("at IndustrialAutomation.AstroMechOs.Core.CpuManagement.Switch(Priority priority, Cpu primaryCpu) in C:\\392f781bc6d0907\\CpuManagement.cs:line 143");
 			records[records.IndexOf(failover) + 1].LineNumber.Should().Be(212);
+		}
+
+		[TestMethod]
+		public void GivenDroidLog_WhenRead_ThenTheDatabanksIndentedLinesArePartOfItsRecord()
+		{
+			IRecord databank = TestData.ReadDroidLog().Single(record => record.LineNumber == 226);
+
+			databank.IsMultiLine.Should().BeTrue();
+			databank.Content.Split("\r\n").Should().HaveCount(4);
+			databank.Content.Should().EndWith("LongTermMemory=2048PB");
+		}
+
+		[TestMethod]
+		public void GivenDroidLog_WhenRead_Then13LinesContinueTheRecordAboveThem()
+		{
+			TestData.ReadDroidLog().Sum(record => record.Content.Split("\r\n").Length - 1).Should().Be(13);
 		}
 
 		[TestMethod]

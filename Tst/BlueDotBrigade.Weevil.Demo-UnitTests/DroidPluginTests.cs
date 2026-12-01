@@ -1,11 +1,9 @@
 namespace BlueDotBrigade.Weevil.Demo
 {
 	using System;
-	using System.ComponentModel.Composition;
 	using System.ComponentModel.Composition.Hosting;
 	using System.IO;
 	using System.Linq;
-	using System.Reflection;
 	using System.Text;
 	using System.Threading.Tasks;
 	using BlueDotBrigade.Weevil.Demo.Data;
@@ -76,6 +74,7 @@ namespace BlueDotBrigade.Weevil.Demo
 		[TestMethod]
 		public void GivenAMissingFile_WhenCompatibilityIsChecked_ThenThePluginLeavesIt()
 		{
+			// Takes about 2 s: Weevil's FileHelper.Open, which the plugin opens logs with as Weevil does, retries for that long.
 			var missing = Path.Combine(Path.GetTempPath(), $"WeevilDemo-{Guid.NewGuid():N}.log");
 
 			new DroidPlugin().CheckCompatibility(missing).Should().BeFalse();
@@ -123,12 +122,23 @@ namespace BlueDotBrigade.Weevil.Demo
 		}
 
 		[TestMethod]
-		public void GivenThePlugin_WhenItsExportIsRead_ThenItIsAnIPlugin()
+		[DataRow(null)]
+		[DataRow("")]
+		[DataRow("   ")]
+		public void GivenNoPath_WhenCompatibilityIsChecked_ThenItIsRefused(string? path)
 		{
-			ExportAttribute? export = typeof(DroidPlugin).GetCustomAttribute<ExportAttribute>();
+			Action check = () => new DroidPlugin().CheckCompatibility(path!);
 
-			export.Should().NotBeNull();
-			export!.ContractType.Should().Be(typeof(IPlugin));
+			check.Should().Throw<ArgumentException>();
+		}
+
+		[TestMethod]
+		public void GivenDroidLogInUtf16_WhenCompatibilityIsChecked_ThenThePluginReadsIt()
+		{
+			var content = Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(File.ReadAllText(TestData.DroidLogPath))).ToArray();
+			using TempFile log = TempFile.WithBytes(content);
+
+			new DroidPlugin().CheckCompatibility(log.Path).Should().BeTrue();
 		}
 	}
 }
