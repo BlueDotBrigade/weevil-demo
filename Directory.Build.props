@@ -7,5 +7,8 @@
 		<WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
 		<!-- The version of Weevil's API the demo is built against. See nuget.config. -->
 		<WeevilVersion>3.0.0-preview.1</WeevilVersion>
+		<!-- The Weevil clone the API is packed from, which the smoke tests build Weevil's Core from. By default, beside this repository. -->
+		<WeevilPath Condition="'$(WeevilPath)' == ''">$(MSBuildThisFileDirectory)../weevil/</WeevilPath>
+		<WeevilPath Condition="!HasTrailingSlash('$(WeevilPath)')">$(WeevilPath)/</WeevilPath>
 	</PropertyGroup>
 </Project>
