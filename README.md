@@ -117,7 +117,7 @@ dotnet test
 ```
 
 - **Unit tests** (`Tst/BlueDotBrigade.Weevil.Demo-UnitTests`) check each part against `Droid.log`. They use MSTest and FluentAssertions, as Weevil's do.
-- **Smoke tests** (`Tst/BlueDotBrigade.Weevil.Demo-SmokeTests`) run the plugin in Weevil itself. They build Weevil's Core from the Weevil clone beside this repository, put the plugin in its `Plugins` folder, and check that Weevil chooses the plugin for `Droid.log`, applies its aliases and shows its insights. For a clone elsewhere, add `-p:WeevilPath=<folder>` to `dotnet build`.
+- **Smoke tests** (`Tst/BlueDotBrigade.Weevil.Demo-SmokeTests`) run the plugin in Weevil itself. They build Weevil's Core from the Weevil clone beside this repository, put the plugin in its `Plugins` folder, and check that Weevil chooses the plugin for `Droid.log`, applies its aliases and shows its insights. For a clone elsewhere, add `-p:WeevilPath=<folder>` to `dotnet build`, the same folder you gave `Pack-Weevil.ps1`.
 - **CI:** [GitHub Actions](.github/workflows/ci.yml) builds and tests on Linux against Weevil's `main`.
 
 Until Weevil 3.0 is on NuGet ([BlueDotBrigade/weevil#1412](https://github.com/BlueDotBrigade/weevil/issues/1412)), `nuget.config` takes Weevil's package from the git-ignored `packages/` folder. When it is published, the demo will take it from NuGet.
