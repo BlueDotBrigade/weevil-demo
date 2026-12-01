@@ -106,7 +106,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [PowerShel
 
 - **Weevil already reads this format.** Its built-in TSV plugin reads tab-separated logs like this one, times and severities included. The demo's plugin still has its own parser, because aliases and insights come from a plugin's core extension, and a core extension supplies the parser too. Weevil asks the plugins in its `Plugins` folder before its own.
 - **A core extension replaces Weevil's aliases.** So `DroidCoreExtension` keeps a copy of Weevil's own, such as `#Critical` and `#IPv4`.
-- **Weevil's graph doesn't expand aliases** ([BlueDotBrigade/weevil#1421](https://github.com/BlueDotBrigade/weevil/issues/1421)). Until it does, to graph the CPU's voltage, give the graph `#CpuVoltage`'s expression rather than the alias.
+- **Aliases work in Weevil's graph too,** in a Weevil build that includes [BlueDotBrigade/weevil#1422](https://github.com/BlueDotBrigade/weevil/pull/1422). To plot the CPU's voltage, filter with `#CpuVoltage`, select the records, and graph them: the graph offers `#CpuVoltage`, which it expands as the filter does. An older Weevil needs the alias's expression instead.
 
 ## Building and Testing
 

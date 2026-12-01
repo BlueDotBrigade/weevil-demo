@@ -25,7 +25,7 @@ namespace BlueDotBrigade.Weevil.Demo
 		/// They are regular expressions, for Weevil's default filter mode.
 		/// An alias replaces a whole part of a filter, between <c>||</c>s, so an expression never contains <c>||</c>.
 		/// A named group, such as <c>Cpu1Voltage</c>, is a value Weevil's analyzers read, such as its statistics.
-		/// Weevil's graph doesn't expand aliases: to graph the voltage, give it the expression rather than <c>#CpuVoltage</c>.
+		/// Weevil's graph expands them too, since BlueDotBrigade/weevil#1422, so an analyst can graph <c>#CpuVoltage</c>.
 		/// </remarks>
 		internal static readonly IReadOnlyDictionary<string, string> DroidAliases = new Dictionary<string, string>
 		{
