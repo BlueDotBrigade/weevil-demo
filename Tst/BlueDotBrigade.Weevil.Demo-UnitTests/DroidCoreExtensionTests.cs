@@ -6,6 +6,7 @@ namespace BlueDotBrigade.Weevil.Demo
 	using System.Linq;
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Demo.Analysis;
 	using BlueDotBrigade.Weevil.Filter.Expressions.Regular;
 	using BlueDotBrigade.Weevil.Navigation;
 	using FluentAssertions;
@@ -21,13 +22,27 @@ namespace BlueDotBrigade.Weevil.Demo
 		private static IDictionary<string, string> Aliases => new DroidCoreExtension().GetFilterAliases(new ContextDictionary());
 
 		[TestMethod]
-		public void GivenWeevilsDefaultInsights_WhenInsightsAreRequested_ThenTheyAreReturned()
+		public void GivenWeevilsDefaultInsights_WhenInsightsAreRequested_ThenTheDroidsFollowThem()
 		{
 			ImmutableArray<IInsight> defaults = ImmutableArray.Create<IInsight>(new CriticalErrorsInsight(), new TimeGapInsight());
 
 			ImmutableArray<IInsight> insights = new DroidCoreExtension().GetInsights(new ContextDictionary(), new TableOfContents(), defaults);
 
-			insights.Should().Equal(defaults);
+			insights.Take(2).Should().Equal(defaults);
+			insights.Skip(2).Select(insight => insight.GetType()).Should().Equal(
+				typeof(CpuVoltageSpikeInsight), typeof(RebootsInsight), typeof(PeakThreatLevelInsight), typeof(OfflinePeripheralsInsight));
+		}
+
+		[TestMethod]
+		public void GivenTwoLogs_WhenInsightsAreRequested_ThenEachGetsItsOwn()
+		{
+			// An insight keeps the values it last found, so two open logs must not share one.
+			var extension = new DroidCoreExtension();
+
+			IInsight first = extension.GetInsights(new ContextDictionary(), new TableOfContents(), ImmutableArray<IInsight>.Empty)[0];
+			IInsight second = extension.GetInsights(new ContextDictionary(), new TableOfContents(), ImmutableArray<IInsight>.Empty)[0];
+
+			first.Should().NotBeSameAs(second);
 		}
 
 		[TestMethod]

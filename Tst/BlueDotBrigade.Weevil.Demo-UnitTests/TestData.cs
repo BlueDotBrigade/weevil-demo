@@ -5,6 +5,7 @@ namespace BlueDotBrigade.Weevil.Demo
 	using System.IO;
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Demo.Data;
+	using FluentAssertions;
 
 	/// <summary>
 	/// The logs the tests read, copied to the test's output folder.
@@ -22,6 +23,25 @@ namespace BlueDotBrigade.Weevil.Demo
 		/// Droid.log's records, as Weevil reads them with the droid plugin's parser.
 		/// </summary>
 		public static RecordList ReadDroidLog() => DroidRecords.Value;
+
+		/// <summary>
+		/// Records made from droid log lines, each given only its message: the time is a second after the one before.
+		/// </summary>
+		public static RecordList Records(params string[] messages)
+		{
+			var parser = new DroidRecordParser();
+			ImmutableArray<IRecord>.Builder records = ImmutableArray.CreateBuilder<IRecord>();
+			var time = new DateTime(3050, 9, 30, 12, 0, 0);
+
+			for (var i = 0; i < messages.Length; i++)
+			{
+				var line = $"{time.AddSeconds(i).ToString(DroidRecordParser.TimeFormat, System.Globalization.CultureInfo.InvariantCulture)}\t1977\t2\tInfo\t{messages[i]}";
+				parser.TryParse(i + 1, line, out IRecord record).Should().BeTrue();
+				records.Add(record);
+			}
+
+			return records.ToImmutable();
+		}
 
 		/// <summary>
 		/// Reads a log with the droid's parser, as Weevil does: a line the parser doesn't accept as a record is joined to the record above it.
