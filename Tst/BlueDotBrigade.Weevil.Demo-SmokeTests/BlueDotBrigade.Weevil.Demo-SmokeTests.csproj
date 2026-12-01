@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		Runs the plugin in Weevil itself: Weevil's Core, built from the Weevil clone that Scripts/Pack-Weevil.ps1 packs,
+		loads the plugin from its Plugins folder, as Weevil's window, CLI and PowerShell do.
+	-->
+	<PropertyGroup>
+		<RootNamespace>BlueDotBrigade.Weevil.Demo</RootNamespace>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="FluentAssertions" Version="[7.0.0]" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+		<PackageReference Include="MSTest.TestAdapter" Version="4.5.2" />
+		<PackageReference Include="MSTest.TestFramework" Version="4.5.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="$(WeevilPath)Src/BlueDotBrigade.Weevil.Core/BlueDotBrigade.Weevil.Core.csproj" />
+		<!-- Built first, but not referenced: Weevil must find the plugin in its Plugins folder, never beside the tests. -->
+		<ProjectReference Include="../../Src/BlueDotBrigade.Weevil.Demo/BlueDotBrigade.Weevil.Demo.csproj" ReferenceOutputAssembly="false" OutputItemType="DemoPlugin" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="../BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log" Link="Data/Droid.log" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- Puts the plugin in the Plugins folder beside Weevil's Core, where Weevil's PluginFactory looks. -->
+	<Target Name="CopyDemoPluginToPlugins" AfterTargets="Build">
+		<Copy SourceFiles="@(DemoPlugin)" DestinationFolder="$(OutDir)Plugins" SkipUnchangedFiles="true" />
+	</Target>
+
+</Project>
