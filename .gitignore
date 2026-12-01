@@ -7,3 +7,6 @@ TestResults/
 
 # The local Weevil package, packed by Scripts/Pack-Weevil.ps1. Never commit a package.
 packages/
+
+# Weevil's cache of a log's index, written beside a log it opens. Always safe to delete.
+*.idx
