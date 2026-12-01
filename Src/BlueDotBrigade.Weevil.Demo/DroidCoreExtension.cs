@@ -6,12 +6,13 @@ namespace BlueDotBrigade.Weevil.Demo
 	using System.IO;
 	using BlueDotBrigade.Weevil.Analysis;
 	using BlueDotBrigade.Weevil.Data;
+	using BlueDotBrigade.Weevil.Demo.Analysis;
 	using BlueDotBrigade.Weevil.Demo.Data;
 	using BlueDotBrigade.Weevil.Filter.Expressions;
 	using BlueDotBrigade.Weevil.Navigation;
 
 	/// <summary>
-	/// What the droid plugin adds to Weevil for a droid log: its record parser and filter aliases, and later its insights.
+	/// What the droid plugin adds to Weevil for a droid log: its record parser, filter aliases and insights.
 	/// </summary>
 	public sealed class DroidCoreExtension : ICoreExtension
 	{
@@ -93,7 +94,13 @@ namespace BlueDotBrigade.Weevil.Demo
 		/// <inheritdoc />
 		public ImmutableArray<IInsight> GetInsights(ContextDictionary context, ITableOfContents tableOfContents, ImmutableArray<IInsight> defaultInsights)
 		{
-			return defaultInsights;
+			// Weevil's dashboard shows these beside its own, so the plugin needs no window of its own.
+			// New instances for each log: an insight keeps the values it last found.
+			return defaultInsights.AddRange(
+				new CpuVoltageSpikeInsight(),
+				new RebootsInsight(),
+				new PeakThreatLevelInsight(),
+				new OfflinePeripheralsInsight());
 		}
 
 		/// <inheritdoc />
