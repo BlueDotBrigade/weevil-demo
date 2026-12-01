@@ -1,0 +1,4 @@
+* text=auto
+
+# Test logs are kept byte for byte: the tests count their lines and records.
+*.log -text
