@@ -36,9 +36,9 @@ namespace BlueDotBrigade.Weevil.Demo
 			using var log = new TestLog();
 			using IEngine engine = Engine.UsingPath(log.Path).Open();
 
-			// As Weevil's window gets the dashboard's insights, and as its Refresh button refreshes them.
+			// As Weevil's window gets the dashboard's insights, and as its Refresh button refreshes them: with the filter's results, here all records.
 			IInsight insight = engine.Analyzer.GetInsights().Single(candidate => candidate.Title == title);
-			insight.Refresh(engine.Records);
+			insight.Refresh(engine.Filter.Results);
 
 			insight.MetricValue.Should().Be(value);
 			insight.IsAttentionRequired.Should().BeTrue();
