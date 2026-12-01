@@ -44,7 +44,14 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # NuGet keeps the first package it restores for a version. Remove that copy, so the next restore takes the package just packed.
-$globalPackages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+# nuget.config gives the demo its own cache, so this never touches another clone's copy.
+Push-Location $repositoryRoot
+try {
+	$globalPackages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+}
+finally {
+	Pop-Location
+}
 $cachedPackage = [IO.Path]::Combine($globalPackages.Trim(), $packageId.ToLowerInvariant(), $version)
 if (Test-Path $cachedPackage) {
 	Remove-Item $cachedPackage -Recurse -Force
