@@ -1,0 +1,10 @@
+<Project>
+	<!--
+		Weevil 3.0 is not on NuGet yet (BlueDotBrigade/weevil#1412): its API is packed from a Weevil clone into packages/.
+		Says how, rather than failing with NuGet's "local source doesn't exist", when that hasn't been done.
+	-->
+	<Target Name="CheckWeevilPackage" BeforeTargets="_GenerateRestoreGraphProjectEntry;_GenerateProjectRestoreGraph;Restore"
+			Condition="!Exists('$(MSBuildThisFileDirectory)packages/BlueDotBrigade.Weevil.Common.$(WeevilVersion).nupkg')">
+		<Error Text="Weevil's API, BlueDotBrigade.Weevil.Common $(WeevilVersion), is not in packages/. Clone https://github.com/BlueDotBrigade/weevil beside this repository, then run Scripts/Pack-Weevil.ps1." />
+	</Target>
+</Project>

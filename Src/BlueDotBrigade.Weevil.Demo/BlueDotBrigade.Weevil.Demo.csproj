@@ -20,7 +20,11 @@
 		Only the plugin itself: Weevil supplies BlueDotBrigade.Weevil.Common and MEF, and loads every *.dll in its plugin folder.
 	-->
 	<Target Name="CopyToWeevilPlugins" AfterTargets="Build" Condition="'$(WEEVIL_PLUGINS_PATH)' != ''">
-		<Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(WEEVIL_PLUGINS_PATH)" SkipUnchangedFiles="true" />
+		<ItemGroup>
+			<_DemoPluginFile Include="$(TargetPath)" />
+			<_DemoPluginFile Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+		</ItemGroup>
+		<Copy SourceFiles="@(_DemoPluginFile)" DestinationFolder="$(WEEVIL_PLUGINS_PATH)" SkipUnchangedFiles="true" />
 		<Message Importance="high" Text="$(TargetFileName) -> $(WEEVIL_PLUGINS_PATH)" />
 	</Target>
 

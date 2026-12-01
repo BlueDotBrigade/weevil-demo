@@ -16,16 +16,23 @@
 #>
 [CmdletBinding()]
 param(
-	[string] $WeevilPath = (Join-Path $PSScriptRoot '..' '..' 'weevil')
+	[string] $WeevilPath = [IO.Path]::Combine($PSScriptRoot, '..', '..', 'weevil')
 )
 
+# Runs in Windows PowerShell 5.1 and in PowerShell 7, so paths are combined with .NET rather than Join-Path's three-part form.
 $ErrorActionPreference = 'Stop'
 
-$version = '3.0.0-preview.1'
 $packageId = 'BlueDotBrigade.Weevil.Common'
 $repositoryRoot = Split-Path $PSScriptRoot -Parent
+
+# The version the demo builds against is set once, in Directory.Build.props.
+$buildProps = [xml](Get-Content ([IO.Path]::Combine($repositoryRoot, 'Directory.Build.props')) -Raw)
+$version = @($buildProps.Project.PropertyGroup.WeevilVersion | Where-Object { $_ })[0]
+if (-not $version) {
+	throw 'WeevilVersion was not found in Directory.Build.props.'
+}
 $outputPath = Join-Path $repositoryRoot 'packages'
-$projectPath = Join-Path $WeevilPath 'Src' $packageId
+$projectPath = [IO.Path]::Combine($WeevilPath, 'Src', $packageId)
 
 if (-not (Test-Path $projectPath)) {
 	throw "Weevil's $packageId project was not found: $projectPath. Clone https://github.com/BlueDotBrigade/weevil, then pass its folder with -WeevilPath."
@@ -38,7 +45,7 @@ if ($LASTEXITCODE -ne 0) {
 
 # NuGet keeps the first package it restores for a version. Remove that copy, so the next restore takes the package just packed.
 $globalPackages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
-$cachedPackage = Join-Path $globalPackages.Trim() $packageId.ToLowerInvariant() $version
+$cachedPackage = [IO.Path]::Combine($globalPackages.Trim(), $packageId.ToLowerInvariant(), $version)
 if (Test-Path $cachedPackage) {
 	Remove-Item $cachedPackage -Recurse -Force
 }

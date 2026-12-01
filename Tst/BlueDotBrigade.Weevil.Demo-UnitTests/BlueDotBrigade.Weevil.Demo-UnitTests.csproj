@@ -20,7 +20,7 @@
 
 	<ItemGroup>
 		<!-- A copy of Weevil's Tst/BlueDotBrigade.Weevil.Core-FeatureTests/.Daten/.Global/Droid.log. -->
-		<None Include="Data\**" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="Data\**" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>
