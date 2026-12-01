@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		Runs the plugin in Weevil itself: Weevil's Core, built from the Weevil clone that Scripts/Pack-Weevil.ps1 packs,
+		loads the plugin from its Plugins folder, as Weevil's window, CLI and PowerShell do.
+	-->
+	<PropertyGroup>
+		<RootNamespace>BlueDotBrigade.Weevil.Demo</RootNamespace>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<!--
+			Visual Studio's fast up-to-date check doesn't see the plugin, which is copied into Plugins rather than referenced,
+			so it could skip this project and leave a stale plugin there. The project is small, so it always builds.
+		-->
+		<DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="FluentAssertions" Version="[7.0.0]" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+		<PackageReference Include="MSTest.TestAdapter" Version="4.5.2" />
+		<PackageReference Include="MSTest.TestFramework" Version="4.5.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!--
+			Not in the demo's solution, so WeevilPath alone says which clone it comes from.
+			A solution build therefore builds it in Debug, whatever the demo's configuration: MSBuild's rule for a project the solution doesn't list.
+		-->
+		<ProjectReference Include="$(WeevilPath)Src/BlueDotBrigade.Weevil.Core/BlueDotBrigade.Weevil.Core.csproj" />
+		<!-- Built first, but not referenced: Weevil must find the plugin in its Plugins folder, never beside the tests. -->
+		<ProjectReference Include="../../Src/BlueDotBrigade.Weevil.Demo/BlueDotBrigade.Weevil.Demo.csproj" ReferenceOutputAssembly="false" OutputItemType="DemoPlugin" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="../BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log" Link="Data/Droid.log" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- Says how, rather than failing with compiler errors, when there is no Weevil clone to build Weevil's Core from. -->
+	<Target Name="CheckWeevilClone" BeforeTargets="_GenerateRestoreGraphProjectEntry;_GenerateProjectRestoreGraph;Restore;Build"
+			Condition="!Exists('$(WeevilPath)Src/BlueDotBrigade.Weevil.Core/BlueDotBrigade.Weevil.Core.csproj')">
+		<Error Text="The smoke tests build Weevil's Core from a Weevil clone, which was not found in $(WeevilPath). Clone https://github.com/BlueDotBrigade/weevil beside this repository, or pass its folder with -p:WeevilPath=&lt;folder&gt;." />
+	</Target>
+
+	<!-- Puts the plugin in the Plugins folder beside Weevil's Core, where Weevil's PluginFactory looks. -->
+	<Target Name="CopyDemoPluginToPlugins" AfterTargets="Build">
+		<Copy SourceFiles="@(DemoPlugin)" DestinationFolder="$(OutDir)Plugins" SkipUnchangedFiles="true" />
+	</Target>
+
+</Project>
