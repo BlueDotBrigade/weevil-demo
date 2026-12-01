@@ -35,9 +35,9 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 			var content = new ContentBuffer();
 			var spikes = new List<int>();
 			var readings = 0;
-			var peak = 0.0;
+			var peak = double.NegativeInfinity;
 			var peakAt = DateTime.MinValue;
-			var highestNormal = 0.0;
+			var highestNormal = double.NegativeInfinity;
 
 			for (var position = 0; position < records.Count; position++)
 			{
@@ -60,7 +60,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 				}
 				else
 				{
-					highestNormal = System.Math.Max(highestNormal, volts);
+					highestNormal = Math.Max(highestNormal, volts);
 				}
 			}
 
@@ -77,7 +77,12 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 				this.RelatedLineNumbers = spikes;
 				this.Details = string.Create(
 					CultureInfo.InvariantCulture,
-					$"The CPU's voltage reached {peak:0.0} V at {peakAt:HH:mm:ss}, above the {LimitInVolts:0} V limit. The other readings were at most {highestNormal:0.0} V.");
+					$"The CPU's voltage reached {peak:0.0} V at {peakAt:HH:mm:ss}, above the {LimitInVolts:0} V limit.");
+
+				if (!double.IsNegativeInfinity(highestNormal))
+				{
+					this.Details += string.Create(CultureInfo.InvariantCulture, $" The other readings were at most {highestNormal:0.0} V.");
+				}
 			}
 			else
 			{

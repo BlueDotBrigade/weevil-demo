@@ -12,7 +12,8 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 	/// </summary>
 	/// <remarks>
 	/// The droid reports each peripheral it finds, such as: <c>Peripheral detected. Type=`buzz saw`, S/N=IA-1A963F95, Status=Offline</c>.
-	/// Only the latest report of each peripheral counts, so one found offline and later online is not offline.
+	/// Only the latest report of each type of peripheral counts, so one found offline and later online is not offline.
+	/// A droid has one peripheral of each type: the serial number is no help, since two of Droid.log's peripherals share one.
 	/// </remarks>
 	public sealed class OfflinePeripheralsInsight : InsightBase
 	{
@@ -61,7 +62,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 			{
 				this.IsAttentionRequired = true;
 				this.MetricValue = offline.Count.ToString("#,##0", CultureInfo.InvariantCulture);
-				this.RelatedLineNumbers = offline.Select(peripheral => latest[peripheral]!.Value).ToList();
+				this.RelatedLineNumbers = offline.Select(peripheral => latest[peripheral].GetValueOrDefault()).ToList();
 				this.Details = $"Offline: {string.Join(", ", offline)}.";
 			}
 		}

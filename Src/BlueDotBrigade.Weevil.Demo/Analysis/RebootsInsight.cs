@@ -9,11 +9,15 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 	/// <summary>
 	/// How often the droid rebooted, and how long it took to recover: from the error that rebooted it until its peripherals were found.
 	/// </summary>
+	/// <remarks>
+	/// The log's first line is the droid starting, not rebooting. Without an error before it, a reboot is timed from the operating system loading.
+	/// </remarks>
 	public sealed class RebootsInsight : InsightBase
 	{
 		private const string RebootRequested = "Performing system reboot";
 		private const string OperatingSystemLoading = "Droid OS loading";
 		private const string Recovered = "Peripheral discovery process complete";
+		private const int FirstLine = 1;
 
 		public RebootsInsight() : base(
 			"Reboots",
@@ -45,12 +49,13 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 				{
 					requestedAtPosition = position;
 				}
-				else if (text.Contains(OperatingSystemLoading, StringComparison.Ordinal) && position > 0)
+				else if (text.Contains(OperatingSystemLoading, StringComparison.Ordinal) && records.GetLineNumber(position) > FirstLine)
 				{
-					// The log's first record is the droid starting, not rebooting.
+					// By line, not position: the dashboard's Refresh button passes the filter's results, which needn't start with the log's first line.
 					reboots++;
 					rebootedAtPosition = requestedAtPosition ?? position;
 					requestedAtPosition = null;
+					recovery = null;
 
 					if (rebootedAtPosition != position)
 					{
@@ -67,7 +72,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 					// The latest reboot's recovery, which the details describe.
 					recovery = string.Create(
 						CultureInfo.InvariantCulture,
-						$"The latest took {to - from:mm\\:ss} to recover: from {from:HH:mm:ss} until its peripherals were found at {to:HH:mm:ss}.");
+						$"The latest took {(to - from).ToHumanReadable()} to recover: from {from:HH:mm:ss} until its peripherals were found at {to:HH:mm:ss}.");
 
 					lineNumbers.Add(records.GetLineNumber(position));
 					rebootedAtPosition = null;

@@ -34,6 +34,28 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		}
 
 		[TestMethod]
+		public void GivenOnlySpikes_WhenRefreshed_ThenNoOtherReadingsAreDescribed()
+		{
+			var insight = new CpuVoltageSpikeInsight();
+
+			insight.Refresh(TestData.Records("[Diagnostics] Cpu1Voltage=51.9V"));
+
+			insight.IsAttentionRequired.Should().BeTrue();
+			insight.Details.Should().NotContain("other readings");
+		}
+
+		[TestMethod]
+		public void GivenOnlyZeroVolts_WhenRefreshed_ThenThePeaksTimeIsTheFirstReadings()
+		{
+			var insight = new CpuVoltageSpikeInsight();
+
+			insight.Refresh(TestData.Records("[Diagnostics] Cpu1Voltage=0.0V", "[Diagnostics] Cpu1Voltage=0.0V"));
+
+			insight.MetricValue.Should().Be("0.0");
+			insight.Details.Should().Contain("at 12:00:00");
+		}
+
+		[TestMethod]
 		public void GivenNoReadings_WhenRefreshed_ThenItSaysSo()
 		{
 			var insight = new CpuVoltageSpikeInsight();

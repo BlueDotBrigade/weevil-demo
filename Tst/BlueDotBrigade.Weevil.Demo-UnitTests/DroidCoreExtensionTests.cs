@@ -39,10 +39,11 @@ namespace BlueDotBrigade.Weevil.Demo
 			// An insight keeps the values it last found, so two open logs must not share one.
 			var extension = new DroidCoreExtension();
 
-			IInsight first = extension.GetInsights(new ContextDictionary(), new TableOfContents(), ImmutableArray<IInsight>.Empty)[0];
-			IInsight second = extension.GetInsights(new ContextDictionary(), new TableOfContents(), ImmutableArray<IInsight>.Empty)[0];
+			ImmutableArray<IInsight> first = extension.GetInsights(new ContextDictionary(), new TableOfContents(), ImmutableArray<IInsight>.Empty);
+			ImmutableArray<IInsight> second = extension.GetInsights(new ContextDictionary(), new TableOfContents(), ImmutableArray<IInsight>.Empty);
 
-			first.Should().NotBeSameAs(second);
+			first.Should().HaveCount(4);
+			first.Should().NotIntersectWith(second);
 		}
 
 		[TestMethod]

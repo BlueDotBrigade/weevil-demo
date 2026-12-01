@@ -10,17 +10,20 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 	/// </summary>
 	public sealed class PeakThreatLevelInsight : InsightBase
 	{
-		private const string LevelChange = "Level=";
-
 		/// <summary>
-		/// The droid's threat levels, from lowest to highest.
+		/// How the droid reports a change of threat level, such as <c>Changing system threat level... Level=High</c>.
 		/// </summary>
-		private static readonly string[] Levels = { "Elevated", "High", "Critical" };
+		private const string LevelChange = "threat level... Level=";
 
 		/// <summary>
 		/// The lowest level that needs attention: High.
 		/// </summary>
 		private const int AttentionLevel = 1;
+
+		/// <summary>
+		/// The droid's threat levels, from lowest to highest.
+		/// </summary>
+		private static readonly string[] Levels = { "Elevated", "High", "Critical" };
 
 		public PeakThreatLevelInsight() : base(
 			"Peak Threat Level",
@@ -65,7 +68,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		}
 
 		/// <summary>
-		/// Reads a change of threat level, such as <c>Level=High</c>, as its place in <see cref="Levels"/>, or -1.
+		/// Reads a change of threat level as its place in <see cref="Levels"/>, or -1.
 		/// </summary>
 		internal static int ReadLevel(ReadOnlySpan<char> content)
 		{
@@ -79,7 +82,9 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 
 			for (var level = Levels.Length - 1; level >= 0; level--)
 			{
-				if (value.StartsWith(Levels[level], StringComparison.Ordinal))
+				// The whole word: Level=Higher is no level of the droid's.
+				if (value.StartsWith(Levels[level], StringComparison.Ordinal) &&
+					(value.Length == Levels[level].Length || !char.IsLetterOrDigit(value[Levels[level].Length])))
 				{
 					return level;
 				}

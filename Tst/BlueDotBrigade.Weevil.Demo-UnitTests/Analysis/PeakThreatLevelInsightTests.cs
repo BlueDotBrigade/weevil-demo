@@ -14,6 +14,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 			insight.Refresh(TestData.ReadDroidLog());
 
 			insight.MetricValue.Should().Be("Critical");
+			insight.MetricUnit.Should().BeEmpty();
 			insight.IsAttentionRequired.Should().BeTrue();
 			insight.RelatedLineNumbers.Should().Equal(196);
 			insight.Details.Should().Contain("11:46:25");
@@ -38,7 +39,10 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		{
 			var insight = new PeakThreatLevelInsight();
 
-			insight.Refresh(TestData.Records("Level=High", "Level=Elevated", "Level=High"));
+			insight.Refresh(TestData.Records(
+				"[Security] Changing system threat level... Level=High",
+				"[Security] Changing system threat level... Level=Elevated",
+				"[Security] Changing system threat level... Level=High"));
 
 			insight.RelatedLineNumbers.Should().Equal(1);
 		}
@@ -48,7 +52,12 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		{
 			var insight = new PeakThreatLevelInsight();
 
-			insight.Refresh(TestData.Records("[Core] A record", "[Core] Level=Unknown"));
+			insight.Refresh(TestData.Records(
+				"[Core] A record",
+				"[Security] Changing system threat level... Level=Unknown",
+				"[Security] Changing system threat level... Level=Higher",
+				"[Power] BatteryLevel=Critical",
+				"[Core] Level=High"));
 
 			insight.MetricValue.Should().Be("None");
 			insight.IsAttentionRequired.Should().BeFalse();

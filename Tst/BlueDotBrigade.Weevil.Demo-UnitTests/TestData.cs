@@ -2,6 +2,7 @@ namespace BlueDotBrigade.Weevil.Demo
 {
 	using System;
 	using System.Collections.Immutable;
+	using System.Globalization;
 	using System.IO;
 	using BlueDotBrigade.Weevil.Data;
 	using BlueDotBrigade.Weevil.Demo.Data;
@@ -35,7 +36,7 @@ namespace BlueDotBrigade.Weevil.Demo
 
 			for (var i = 0; i < messages.Length; i++)
 			{
-				var line = $"{time.AddSeconds(i).ToString(DroidRecordParser.TimeFormat, System.Globalization.CultureInfo.InvariantCulture)}\t1977\t2\tInfo\t{messages[i]}";
+				var line = $"{time.AddSeconds(i).ToString(DroidRecordParser.TimeFormat, CultureInfo.InvariantCulture)}\t1977\t2\tInfo\t{messages[i]}";
 				parser.TryParse(i + 1, line, out IRecord record).Should().BeTrue();
 				records.Add(record);
 			}

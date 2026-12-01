@@ -14,6 +14,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 			insight.Refresh(TestData.ReadDroidLog());
 
 			insight.MetricValue.Should().Be("3");
+			insight.MetricUnit.Should().Be("Σ");
 			insight.IsAttentionRequired.Should().BeTrue();
 			insight.RelatedLineNumbers.Should().Equal(247, 255, 269);
 			insight.Details.Should().Be("Offline: buzz saw, Fusioncutter, Holoprojector.");
