@@ -2,7 +2,7 @@
 
 This repository shows how to extend [Weevil](https://github.com/BlueDotBrigade/weevil), a log analysis tool, with a plugin.
 
-The plugin is for the log of an astromech droid that is given a mission, overheats, reboots and comes back with some peripherals offline. The log, [`Droid.log`](Tst/BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log), is a copy of one in Weevil's own tests.
+The plugin is for the log of an astromech droid that is given a mission, suffers a voltage spike, reboots and comes back with some peripherals offline. The log, [`Droid.log`](Tst/BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log), is a copy of one in Weevil's own tests.
 
 The plugin teaches Weevil three things about the droid's log:
 
@@ -14,9 +14,9 @@ The plugin teaches Weevil three things about the droid's log:
 
 A plugin is a .NET class library that you put in Weevil's `Plugins` folder.
 
-- **How Weevil finds it:** when Weevil starts, it loads the assemblies directly in that folder. It looks for classes marked `[Export(typeof(IPlugin))]`, using .NET's MEF (`System.ComponentModel.Composition`).
+- **How Weevil finds it:** when a log is opened, Weevil looks at the assemblies directly in that folder. It looks for classes marked `[Export(typeof(IPlugin))]`, using .NET's MEF (`System.ComponentModel.Composition`).
 - **How a plugin claims a log:** when a log is opened, Weevil asks each plugin, in turn, whether it reads the log. The first that says yes reads it. If none does, Weevil's own plugins read it.
-- **What it builds against:** a plugin uses only `BlueDotBrigade.Weevil.Common`, the package that holds Weevil's interfaces. It never references Weevil itself.
+- **What it builds against:** of Weevil's assemblies, a plugin references only `BlueDotBrigade.Weevil.Common`, the package that holds Weevil's interfaces. It never references Weevil itself.
 
 ## The Three Parts
 
@@ -35,7 +35,7 @@ A plugin is a .NET class library that you put in Weevil's `Plugins` folder.
 time                        process  thread  severity  [component] message
 ```
 
-That means the droid's tab-separated format, written by one of its components, such as `[Directives]` or `[Core]`. A log from another application in the same format is left to Weevil.
+(⇥ is a tab.) That is the droid's tab-separated format, with a message from one of its components, such as `[Directives]` or `[Core]`. A log from another application in the same format is left to Weevil.
 
 ### The Record Parser
 
@@ -48,7 +48,7 @@ Weevil gives `DroidRecordParser.TryParse` one line at a time.
 
 `DroidCoreExtension` supplies what Weevil uses once the log is read.
 
-- **Filter aliases:** type one in the filter box, and Weevil replaces it with its regular expression.
+- **Filter aliases:** type one in the Include box, and Weevil filters with its regular expression instead.
 
   | Alias | Finds |
   |---|---|
@@ -56,7 +56,7 @@ Weevil gives `DroidRecordParser.TryParse` one line at a time.
   | `#ThreatLevel` | each change of threat level |
   | `#CpuVoltage` | the primary CPU's voltage readings |
   | `#Reboot` | the reboot |
-  | `#Noise` | the busy components: put it in the exclude box |
+  | `#Noise` | the busy components: put it in the Exclude box |
 
   Weevil's own aliases, such as `#Critical`, still work.
 - **Insights:** Weevil's dashboard shows these beside its own, such as Critical Errors.
@@ -72,37 +72,35 @@ Weevil gives `DroidRecordParser.TryParse` one line at a time.
 
 ## Try It
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and PowerShell (Windows PowerShell 5.1 or PowerShell 7).
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell). Steps 1 and 2 work on any computer. Steps 3 to 6 use Weevil's window, which runs only on Windows.
 
-1. **Get Weevil's API.** Weevil 3.0 isn't on NuGet yet, so pack it from a clone of Weevil beside this repository:
+1. **Get Weevil's API.** Weevil 3.0 isn't on NuGet yet, so pack it from a clone of Weevil beside this repository. From this repository's folder:
 
    ```
    git clone https://github.com/BlueDotBrigade/weevil ../weevil
-   ./Scripts/Pack-Weevil.ps1
+   pwsh ./Scripts/Pack-Weevil.ps1
    ```
 
-2. **Build the plugin.** First set `WEEVIL_PLUGINS_PATH` to the folder Weevil takes plugins from:
-   - for Weevil built from source, Weevil's `Src/BlueDotBrigade.Weevil.Plugins` folder, which Weevil's build copies plugins from;
-   - for an installed Weevil, its `Plugins` folder.
+   For a clone elsewhere, add `-WeevilPath <folder>`.
 
-   Then build:
+2. **Build the plugin.** First set the `WEEVIL_PLUGINS_PATH` environment variable to a folder for plugins. Weevil's own instructions use its `Src/BlueDotBrigade.Weevil.Plugins` folder. Then build:
 
    ```
    dotnet build
    ```
 
-   After each build, the plugin copies itself, `BlueDotBrigade.Weevil.Demo.dll`, to that folder. Without the variable, copy the `.dll` from `Src/BlueDotBrigade.Weevil.Demo/bin/Debug/net10.0/` yourself.
-3. **Open `Droid.log` in Weevil:** [`Tst/BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log`](Tst/BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log). It shows 387 records, each with its time and severity.
-4. **Type `#ThreatLevel` in the filter box.** Weevil keeps the 3 records where the threat level rose: Elevated, High, then Critical.
-5. **Open the dashboard:** press <kbd>Ctrl</kbd>+<kbd>D</kbd>, or click the light bulb in the status bar. The four droid insights need attention. Each one's **Go to Record** button takes you to its records.
+   After each build, the plugin copies itself, `BlueDotBrigade.Weevil.Demo.dll`, to that folder.
+3. **Build Weevil 3.0 from source,** in Visual Studio, started after the variable was set. Weevil's build copies the plugins from `WEEVIL_PLUGINS_PATH` into its own `Plugins` folder. Rebuild Weevil each time you rebuild the plugin. An installed Weevil is 2.x until Weevil 3.0 is released, and can't load this plugin.
+4. **Open `Droid.log` in Weevil:** [`Tst/BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log`](Tst/BlueDotBrigade.Weevil.Demo-UnitTests/Data/Droid.log). It shows 387 records, each with its time and severity.
+5. **Type `#ThreatLevel` in the Include box and press Enter.** Weevil keeps the 3 records where the threat level rose: Elevated, High, then Critical.
+6. **Open the dashboard:** press <kbd>Ctrl</kbd>+<kbd>D</kbd>, or right-click the records and choose **Dashboard**. The light bulb in the status bar shows that insights need attention, and the four droid insights do. Each one's **Go to Record** button takes you to its records.
 
 ## Rules a Plugin Follows
 
 - **No WPF in the plugin's assembly.** Weevil's command line and PowerShell load plugins too, and they can't load WPF. So the plugin targets `net10.0`, not `net10.0-windows`, and its insights use Weevil's dashboard rather than a window of their own.
-- **`CheckCompatibility` keeps no state.**
-  - Weevil may ask one plugin about several logs at once, on several threads.
-  - It reads only the start of the log: for a log in a zip, Weevil's Open As dialog passes a copy of just its first 64 KB.
-- **A parser depends only on the line.** Not on the culture, the time zone, the clock or the log's path. Weevil saves the records beside the log, and reopens it from them without calling the parser, so a parser that gave different answers would show different records.
+- **`CheckCompatibility` keeps no state.** Weevil may ask one plugin about several logs at once, on several threads.
+- **`CheckCompatibility` reads only the start of the log.** For a log in a zip, Weevil's Open As dialog passes a copy of just its first 64 KB.
+- **A parser depends only on the line,** not on the culture, the time zone, the clock, settings or the log's path. Weevil saves the records in an index beside the log, such as `Droid.log.idx`, and reopens the log from it without calling the parser. So a parser that gave different answers would show different records.
 
 ## Good to Know
 
@@ -113,7 +111,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and PowerShell
 ## Building and Testing
 
 ```
-./Scripts/Pack-Weevil.ps1
+pwsh ./Scripts/Pack-Weevil.ps1
 dotnet build
 dotnet test
 ```
@@ -121,4 +119,4 @@ dotnet test
 - **Tests:** they use MSTest and FluentAssertions, as Weevil's do, and check the demo against `Droid.log`.
 - **CI:** [GitHub Actions](.github/workflows/ci.yml) builds and tests on Linux against Weevil's `main`.
 
-Until Weevil 3.0 is on NuGet ([BlueDotBrigade/weevil#1412](https://github.com/BlueDotBrigade/weevil/issues/1412)), `nuget.config` takes Weevil's package from the git-ignored `packages/` folder. When it is published, the script and the folder go, and nothing else changes.
+Until Weevil 3.0 is on NuGet ([BlueDotBrigade/weevil#1412](https://github.com/BlueDotBrigade/weevil/issues/1412)), `nuget.config` takes Weevil's package from the git-ignored `packages/` folder. When it is published, the demo will take it from NuGet.

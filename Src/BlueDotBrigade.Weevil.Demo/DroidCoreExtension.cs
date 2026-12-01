@@ -19,7 +19,7 @@ namespace BlueDotBrigade.Weevil.Demo
 		private readonly DroidRecordParser _recordParser = new DroidRecordParser();
 
 		/// <summary>
-		/// The droid's own aliases. An analyst types one in the filter box, and Weevil replaces it with its expression.
+		/// The droid's own aliases. An analyst types one in the Include or Exclude box, and Weevil filters with its expression instead.
 		/// </summary>
 		/// <remarks>
 		/// They are regular expressions, for Weevil's default filter mode.
