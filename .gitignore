@@ -1,0 +1,9 @@
+# Build output
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# The local Weevil package, packed by Scripts/Pack-Weevil.ps1. Never commit a package.
+packages/

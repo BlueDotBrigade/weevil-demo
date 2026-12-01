@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the demo
+        uses: actions/checkout@v4
+        with:
+          path: weevil-demo
+
+      # Weevil 3.0 is not on NuGet yet (BlueDotBrigade/weevil#1412), so the demo builds against Weevil's main.
+      - name: Check out Weevil
+        uses: actions/checkout@v4
+        with:
+          repository: BlueDotBrigade/weevil
+          ref: main
+          path: weevil
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack Weevil's API
+        working-directory: weevil-demo
+        shell: pwsh
+        run: ./Scripts/Pack-Weevil.ps1 -WeevilPath ../weevil
+
+      - name: Build
+        working-directory: weevil-demo
+        run: dotnet build BlueDotBrigade.Weevil.Demo.sln --configuration Release
+
+      - name: Test
+        working-directory: weevil-demo
+        run: dotnet test BlueDotBrigade.Weevil.Demo.sln --configuration Release --no-build --logger "console;verbosity=normal"

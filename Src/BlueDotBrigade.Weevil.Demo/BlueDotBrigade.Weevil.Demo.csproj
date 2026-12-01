@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		A Weevil plugin. No WPF: Weevil's CLI and PowerShell load plugins too, and they can't load WPF.
+	-->
+	<PropertyGroup>
+		<RootNamespace>BlueDotBrigade.Weevil.Demo</RootNamespace>
+		<AssemblyName>BlueDotBrigade.Weevil.Demo</AssemblyName>
+		<Description>An example of how to extend Weevil: a plugin for an astromech droid's log.</Description>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="BlueDotBrigade.Weevil.Common" Version="$(WeevilVersion)" />
+		<!-- Weevil finds plugins with MEF: an [Export(typeof(IPlugin))] class. -->
+		<PackageReference Include="System.ComponentModel.Composition" Version="10.0.13" />
+	</ItemGroup>
+
+	<!--
+		After a build, copies the plugin to the folder Weevil's build takes plugins from, when WEEVIL_PLUGINS_PATH is set.
+		Only the plugin itself: Weevil supplies BlueDotBrigade.Weevil.Common and MEF, and loads every *.dll in its plugin folder.
+	-->
+	<Target Name="CopyToWeevilPlugins" AfterTargets="Build" Condition="'$(WEEVIL_PLUGINS_PATH)' != ''">
+		<Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(WEEVIL_PLUGINS_PATH)" SkipUnchangedFiles="true" />
+		<Message Importance="high" Text="$(TargetFileName) -> $(WEEVIL_PLUGINS_PATH)" />
+	</Target>
+
+</Project>

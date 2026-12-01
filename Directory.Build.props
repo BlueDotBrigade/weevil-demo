@@ -1,0 +1,11 @@
+<Project>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<!-- As in Weevil: nullable reference types are on, and their warnings are build errors. -->
+		<Nullable>enable</Nullable>
+		<WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+		<!-- The version of Weevil's API the demo is built against. See nuget.config. -->
+		<WeevilVersion>3.0.0-preview.1</WeevilVersion>
+	</PropertyGroup>
+</Project>

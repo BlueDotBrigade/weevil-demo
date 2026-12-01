@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<RootNamespace>BlueDotBrigade.Weevil.Demo</RootNamespace>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- The same test packages as Weevil's own tests. -->
+		<PackageReference Include="FluentAssertions" Version="[7.0.0]" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+		<PackageReference Include="MSTest.TestAdapter" Version="4.5.2" />
+		<PackageReference Include="MSTest.TestFramework" Version="4.5.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Src\BlueDotBrigade.Weevil.Demo\BlueDotBrigade.Weevil.Demo.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- A copy of Weevil's Tst/BlueDotBrigade.Weevil.Core-FeatureTests/.Daten/.Global/Droid.log. -->
+		<None Include="Data\**" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>
