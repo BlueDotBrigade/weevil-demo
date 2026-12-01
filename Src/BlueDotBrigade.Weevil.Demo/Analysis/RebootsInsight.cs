@@ -20,7 +20,7 @@ namespace BlueDotBrigade.Weevil.Demo.Analysis
 		private const int FirstLine = 1;
 
 		// Not "the droid never recovered": the dashboard's Refresh button passes the filter's results, which may hide the recovery.
-		private const string NoRecovery = "No recovery record appears in the selected records.";
+		private const string NoRecovery = "No recovery detected in the visible filter results.";
 
 		public RebootsInsight() : base(
 			"Reboots",
