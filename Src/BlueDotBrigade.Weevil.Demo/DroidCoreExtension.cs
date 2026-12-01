@@ -1,5 +1,6 @@
 namespace BlueDotBrigade.Weevil.Demo
 {
+	using System;
 	using System.Collections.Generic;
 	using System.Collections.Immutable;
 	using System.IO;
@@ -10,11 +11,38 @@ namespace BlueDotBrigade.Weevil.Demo
 	using BlueDotBrigade.Weevil.Navigation;
 
 	/// <summary>
-	/// What the droid plugin adds to Weevil for a droid log: its record parser, and later its filter aliases and insights.
+	/// What the droid plugin adds to Weevil for a droid log: its record parser and filter aliases, and later its insights.
 	/// </summary>
 	public sealed class DroidCoreExtension : ICoreExtension
 	{
 		private readonly DroidRecordParser _recordParser = new DroidRecordParser();
+
+		/// <summary>
+		/// The droid's own aliases. An analyst types one in the filter box, and Weevil replaces it with its expression.
+		/// </summary>
+		/// <remarks>
+		/// They are regular expressions, for Weevil's default filter mode.
+		/// An alias replaces a whole part of a filter, between <c>||</c>s, so an expression never contains <c>||</c>.
+		/// A named group, such as <c>Cpu1Voltage</c>, is a value Weevil's analyzers read, such as its statistics.
+		/// Weevil's graph doesn't expand aliases: to graph the voltage, give it the expression rather than <c>#CpuVoltage</c>.
+		/// </remarks>
+		internal static readonly IReadOnlyDictionary<string, string> DroidAliases = new Dictionary<string, string>
+		{
+			// The mission's directives.
+			{ "#Mission", @"\[Directives\]" },
+
+			// Each change of threat level.
+			{ "#ThreatLevel", @"Level=(?<ThreatLevel>Elevated|High|Critical)" },
+
+			// The primary CPU's voltage.
+			{ "#CpuVoltage", @"Cpu1Voltage=(?<Cpu1Voltage>[\d.]+)V" },
+
+			// The reboot: the fatal error that starts it, and the operating system loading again.
+			{ "#Reboot", @"Droid OS loading|Performing system reboot" },
+
+			// The busy components, for the exclude box.
+			{ "#Noise", @"\[(StellarCartography|Diagnostics)\]" },
+		};
 
 		/// <summary>
 		/// The aliases Weevil offers for every log. A core extension's aliases replace Weevil's, so the droid's keep them.
@@ -84,7 +112,15 @@ namespace BlueDotBrigade.Weevil.Demo
 		/// <inheritdoc />
 		public IDictionary<string, string> GetFilterAliases(ContextDictionary context)
 		{
-			return new Dictionary<string, string>(WeevilAliases);
+			// Weevil matches an alias's name ignoring case, so a droid alias whose name clashed with one of Weevil's, in any case, throws here.
+			var aliases = new Dictionary<string, string>(WeevilAliases, StringComparer.OrdinalIgnoreCase);
+
+			foreach (KeyValuePair<string, string> alias in DroidAliases)
+			{
+				aliases.Add(alias.Key, alias.Value);
+			}
+
+			return aliases;
 		}
 
 		/// <inheritdoc />
