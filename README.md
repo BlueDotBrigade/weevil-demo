@@ -106,7 +106,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [PowerShel
 
 - **Weevil already reads this format.** Its built-in TSV plugin reads tab-separated logs like this one, times and severities included. The demo's plugin still has its own parser, because aliases and insights come from a plugin's core extension, and a core extension supplies the parser too. Weevil asks the plugins in its `Plugins` folder before its own.
 - **A core extension replaces Weevil's aliases.** So `DroidCoreExtension` keeps a copy of Weevil's own, such as `#Critical` and `#IPv4`.
-- **Weevil's graph doesn't expand aliases.** To graph the CPU's voltage, give the graph `#CpuVoltage`'s expression rather than the alias.
+- **Weevil's graph doesn't expand aliases** ([BlueDotBrigade/weevil#1421](https://github.com/BlueDotBrigade/weevil/issues/1421)). Until it does, to graph the CPU's voltage, give the graph `#CpuVoltage`'s expression rather than the alias.
 
 ## Building and Testing
 
@@ -116,7 +116,8 @@ dotnet build
 dotnet test
 ```
 
-- **Tests:** they use MSTest and FluentAssertions, as Weevil's do, and check the demo against `Droid.log`.
+- **Unit tests** (`Tst/BlueDotBrigade.Weevil.Demo-UnitTests`) check each part against `Droid.log`. They use MSTest and FluentAssertions, as Weevil's do.
+- **Smoke tests** (`Tst/BlueDotBrigade.Weevil.Demo-SmokeTests`) run the plugin in Weevil itself. They build Weevil's Core from the Weevil clone beside this repository, put the plugin in its `Plugins` folder, and check that Weevil chooses the plugin for `Droid.log`, applies its aliases and shows its insights. For a clone elsewhere, add `-p:WeevilPath=<folder>` to `dotnet build`.
 - **CI:** [GitHub Actions](.github/workflows/ci.yml) builds and tests on Linux against Weevil's `main`.
 
 Until Weevil 3.0 is on NuGet ([BlueDotBrigade/weevil#1412](https://github.com/BlueDotBrigade/weevil/issues/1412)), `nuget.config` takes Weevil's package from the git-ignored `packages/` folder. When it is published, the demo will take it from NuGet.
