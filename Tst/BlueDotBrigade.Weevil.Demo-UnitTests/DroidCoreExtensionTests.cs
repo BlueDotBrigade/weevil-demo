@@ -53,11 +53,20 @@ namespace BlueDotBrigade.Weevil.Demo
 		}
 
 		[TestMethod]
+		[DataRow("#AllRecords", ".*")]
+		[DataRow("#Warning", "@Severity=Warning")]
+		[DataRow("#Critical", "@Severity=Critical")]
+		public void GivenTheExtension_WhenAliasesAreRequested_ThenWeevilsOwnAreKept(string alias, string expression)
+		{
+			// Written out, rather than compared with the extension's own copy, so a changed expression fails here.
+			Aliases.Should().Contain(alias, expression);
+		}
+
+		[TestMethod]
 		public void GivenTheExtension_WhenAliasesAreRequested_ThenWeevilsAndTheDroidsAreReturned()
 		{
 			// A core extension's aliases replace Weevil's, so without its own a droid log would lose them.
 			Aliases.Should().Contain(DroidCoreExtension.WeevilAliases).And.Contain(DroidCoreExtension.DroidAliases).And.HaveCount(9 + 5);
-			Aliases.Should().Contain("#Critical", "@Severity=Critical");
 		}
 
 		[TestMethod]
